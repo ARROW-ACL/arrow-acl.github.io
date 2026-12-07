@@ -10,6 +10,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
+  <!--build:head-->
+  <link rel="canonical" href="https://arrow-acl.github.io/arrow/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ARROW">
+  <meta property="og:title" content="ARROW · ACL Reconstruction Rehabilitation Outcomes Workgroup">
+  <meta property="og:description" content="ARROW is a multi-site collaboration pooling return-to-sport testing data to improve recovery after ACL reconstruction. Home of DART, the Dashboard for ACL Reconstruction Testing.">
+  <meta property="og:url" content="https://arrow-acl.github.io/arrow/">
+  <meta property="og:image" content="https://arrow-acl.github.io/arrow/assets/img/arrow-logo.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ResearchProject","@id":"https://arrow-acl.github.io/arrow/#arrow","name":"ARROW (ACL Reconstruction Rehabilitation Outcomes Workgroup)","alternateName":["ARROW","ACL Reconstruction Rehabilitation Outcomes Workgroup"],"url":"https://arrow-acl.github.io/arrow/","logo":"https://arrow-acl.github.io/arrow/assets/img/arrow-logo.png","description":"ARROW is a multi-site collaboration pooling return-to-sport testing data to improve recovery after ACL reconstruction. Home of DART, the Dashboard for ACL Reconstruction Testing.","knowsAbout":["Anterior cruciate ligament (ACL) reconstruction","Return to sport after ACL reconstruction","ACL rehabilitation","Knee strength testing","Hop testing","Patient-reported outcomes","Reference values for return-to-sport testing"],"sameAs":["https://github.com/ARROW-ACL"],"subjectOf":{"@id":"https://arrow-acl.github.io/arrow/#dart"},"member":[{"@type":"Organization","name":"University of Virginia","address":{"@type":"PostalAddress","addressLocality":"Charlottesville, VA","addressCountry":"US"}},{"@type":"Organization","name":"University of North Carolina at Chapel Hill","address":{"@type":"PostalAddress","addressLocality":"Chapel Hill, NC","addressCountry":"US"}},{"@type":"Organization","name":"Michigan State University","address":{"@type":"PostalAddress","addressLocality":"East Lansing, MI","addressCountry":"US"}},{"@type":"Organization","name":"Florida International University","address":{"@type":"PostalAddress","addressLocality":"Miami, FL","addressCountry":"US"}},{"@type":"Organization","name":"Creighton University","address":{"@type":"PostalAddress","addressLocality":"Omaha, NE","addressCountry":"US"}},{"@type":"Organization","name":"Connecticut Children's","address":{"@type":"PostalAddress","addressLocality":"Hartford, CT","addressCountry":"US"}},{"@type":"Organization","name":"Scottish Rite for Children","address":{"@type":"PostalAddress","addressLocality":"Dallas, TX","addressCountry":"US"}},{"@type":"Organization","name":"Nicklaus Children's Hospital","address":{"@type":"PostalAddress","addressLocality":"Miami, FL","addressCountry":"US"}},{"@type":"Organization","name":"Inova Health","address":{"@type":"PostalAddress","addressLocality":"Fairfax, VA","addressCountry":"US"}},{"@type":"Organization","name":"Children's Hospital of Philadelphia","address":{"@type":"PostalAddress","addressLocality":"Philadelphia, PA","addressCountry":"US"}},{"@type":"Organization","name":"Arkansas Children's","address":{"@type":"PostalAddress","addressLocality":"Little Rock, AR","addressCountry":"US"}},{"@type":"Organization","name":"Children's Nebraska","address":{"@type":"PostalAddress","addressLocality":"Omaha, NE","addressCountry":"US"}},{"@type":"Organization","name":"University of Missouri","address":{"@type":"PostalAddress","addressLocality":"Columbia, MO","addressCountry":"US"}},{"@type":"Organization","name":"Children's Health","address":{"@type":"PostalAddress","addressLocality":"Dallas, TX","addressCountry":"US"}},{"@type":"Organization","name":"Seattle Children's","address":{"@type":"PostalAddress","addressLocality":"Seattle, WA","addressCountry":"US"}}]},{"@type":"WebApplication","@id":"https://arrow-acl.github.io/arrow/#dart","name":"DART","alternateName":"The Dashboard for ACL Reconstruction Testing","url":"https://acldashboard.com","description":"Enter a patient's test results and see how they compare with ARROW patients of similar age, sex, graft source, and time since surgery. Print a report to review with your patient. Data you enter isn't stored by the dashboard.","applicationCategory":"HealthApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"audience":{"@type":"MedicalAudience","audienceType":"Clinicians"},"publisher":{"@id":"https://arrow-acl.github.io/arrow/#arrow"}},{"@type":"WebSite","@id":"https://arrow-acl.github.io/arrow/#website","url":"https://arrow-acl.github.io/arrow/","name":"ARROW","publisher":{"@id":"https://arrow-acl.github.io/arrow/#arrow"}}]}</script>
+  <!--/build:head-->
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -22,7 +32,7 @@
           <li><a href="./" aria-current="page">About</a></li>
           <li><a href="publications.html">Publications</a></li>
           <li><a href="people.html">People</a></li>
-          <li><a href="#" data-dart class="ext">DART</a></li>
+          <li><a href="https://acldashboard.com" data-dart class="ext">DART</a></li>
           <li><a href="#join">Contact</a></li>
         </ul>
       </nav>
@@ -39,7 +49,7 @@
           </div>
           <div>
             <h1>Shared data for every step of ACL injury recovery</h1>
-            <p class="lede">Clinicians and researchers at <span data-site-count>15</span> sites pooling return-to-sport testing data to learn about recovery after ACL reconstruction looks like.</p>
+            <p class="lede">Clinicians and researchers at <span data-site-count>15</span> sites pooling return-to-sport testing data to learn what recovery after ACL reconstruction looks like.</p>
           </div>
         </div>
 
@@ -105,7 +115,7 @@
         </div>
         <div>
           <p>Enter a patient's test results and see how they compare with ARROW patients of similar age, sex, graft source, and time since surgery. Print a report to review with your patient. Data you enter isn't stored by the dashboard.</p>
-          <p><a class="button" href="#" data-dart>Open DART</a></p>
+          <p><a class="button" href="https://acldashboard.com" data-dart>Open DART</a></p>
           <p class="meta">Developed by the School of Data Science and the Department of Kinesiology at the University of Virginia.</p>
         </div>
       </div>
@@ -120,7 +130,7 @@
         <div>
           <div class="map" id="sites-map"></div>
           <p class="map-note">Select a marker to see the sites in that city. Numbers show cities with more than one site.</p>
-          <ul class="sites" id="sites"></ul>
+          <ul class="sites" id="sites"><!--build:sites--><li><span class="site-name">Arkansas Children's</span><span class="site-city">Little Rock, AR</span></li><li><span class="site-name">Children's Health</span><span class="site-city">Dallas, TX</span></li><li><span class="site-name">Children's Hospital of Philadelphia</span><span class="site-city">Philadelphia, PA</span></li><li><span class="site-name">Children's Nebraska</span><span class="site-city">Omaha, NE</span></li><li><span class="site-name">Connecticut Children's</span><span class="site-city">Hartford, CT</span></li><li><span class="site-name">Creighton University</span><span class="site-city">Omaha, NE</span></li><li><span class="site-name">Florida International University</span><span class="site-city">Miami, FL</span></li><li><span class="site-name">Inova Health</span><span class="site-city">Fairfax, VA</span></li><li><span class="site-name">Michigan State University</span><span class="site-city">East Lansing, MI</span></li><li><span class="site-name">Nicklaus Children's Hospital</span><span class="site-city">Miami, FL</span></li><li><span class="site-name">Scottish Rite for Children</span><span class="site-city">Dallas, TX</span></li><li><span class="site-name">Seattle Children's</span><span class="site-city">Seattle, WA</span></li><li><span class="site-name">University of Missouri</span><span class="site-city">Columbia, MO</span></li><li><span class="site-name">University of North Carolina at Chapel Hill</span><span class="site-city">Chapel Hill, NC</span></li><li><span class="site-name">University of Virginia</span><span class="site-city">Charlottesville, VA</span></li><!--/build:sites--></ul>
         </div>
       </div>
     </section>
@@ -131,7 +141,7 @@
           <h2>Recent publications</h2>
           <p><a href="publications.html">All publications and abstracts</a></p>
         </div>
-        <ul class="pubs" id="recent-pubs" data-limit="3"></ul>
+        <ul class="pubs" id="recent-pubs"><!--build:recent-pubs--><li class="pub"><div class="year">2025</div><div><p class="title">The relationship between psychological readiness to return to sport and kinesiophobia in teens and young adults after anterior cruciate ligament reconstruction</p><p class="authors">Butler L, Baez S, Walker C, Roman D, Douthit T, Kuenze C, Ulman S, <span class="group">ARROW</span></p><p class="venue"><em>Frontiers in Psychology</em>. 16:1623398</p><div class="links"><a href="https://doi.org/10.3389/fpsyg.2025.1623398">Article</a><a href="https://pubmed.ncbi.nlm.nih.gov/41143025/">PubMed</a></div></div></li><li class="pub"><div class="year">2025</div><div><p class="title">Isokinetic knee strength and patient-reported outcomes differ between graft types in adolescents after anterior cruciate ligament reconstruction: a multicenter study</p><p class="authors">Weaver AP, Kuenze CM, Roman D, Giampetruzzi N, Link M, Martinez A, et al.</p><p class="venue"><em>Orthopaedic Journal of Sports Medicine</em>. 13(5):23259671251334143</p><div class="links"><a href="https://doi.org/10.1177/23259671251334143">Article</a><a href="https://pubmed.ncbi.nlm.nih.gov/40364804/">PubMed</a></div></div></li><li class="pub"><div class="year">2024</div><div><p class="title">Greater changes in self-reported activity level are associated with decreased quality of life in patients following an anterior cruciate ligament reconstruction</p><p class="authors">Cherelstein RE, Ulman S, Kuenze CM, Harkey MS, <span class="group">ARROW</span>, Butler LS</p><p class="venue"><em>Physical Therapy in Sport</em>. 67:149–154</p><div class="links"><a href="https://doi.org/10.1016/j.ptsp.2024.04.002">Article</a><a href="https://pubmed.ncbi.nlm.nih.gov/38759381/">PubMed</a></div></div></li><!--/build:recent-pubs--></ul>
       </div>
     </section>
 
@@ -140,7 +150,7 @@
         <h2>Contact ARROW</h2>
         <div>
           <p>If your clinic or lab collects return-to-sport testing after ACL reconstruction, we'd like to hear from you. We're always looking to add sites and collaborators.</p>
-          <p><a class="button button--quiet" href="#" data-email="Joining ARROW">Email the ARROW team</a></p>
+          <p><a class="button button--quiet" href="mailto:arrow-contact@example.org?subject=Joining%20ARROW" data-email="Joining ARROW">Email the ARROW team</a></p>
         </div>
       </div>
     </section>
@@ -149,12 +159,13 @@
   <footer class="site-footer">
     <div class="wrap">
       <p>© <span data-year>2026</span> ARROW, the ACL Reconstruction Rehabilitation Outcomes Workgroup</p>
-      <p><a href="#" data-email></a></p>
+      <p><a href="mailto:arrow-contact@example.org" data-email>arrow-contact@example.org</a></p>
     </div>
   </footer>
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/us-map.js"></script>
+  <script src="assets/js/render.js"></script>
   <script src="assets/js/site.js"></script>
 </body>
 </html>

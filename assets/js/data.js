@@ -18,6 +18,8 @@ window.ARROW = {
     // TODO: replace with the group's real contact address.
     contactEmail: "arrow-contact@example.org",
     dartUrl: "https://acldashboard.com",
+    // The site's public address. Change this if the site moves to its own domain.
+    url: "https://arrow-acl.github.io/arrow/",
     participants: "4,000+" // shown on the home page; update as the registry grows
   },
 
@@ -93,19 +95,19 @@ window.ARROW = {
   publications: [
     {
       year: 2025,
-      // TODO: confirm exact title against the published article.
-      title: "The relationship between psychological readiness and kinesiophobia in teens and young adults after ACL reconstruction",
+      title: "The relationship between psychological readiness to return to sport and kinesiophobia in teens and young adults after anterior cruciate ligament reconstruction",
       authors: "Butler L, Baez S, Walker C, Roman D, Douthit T, Kuenze C, Ulman S, ARROW",
       journal: "Frontiers in Psychology",
-      links: { doi: "10.3389/fpsyg.2025.1623398" }
+      details: "16:1623398",
+      links: { doi: "10.3389/fpsyg.2025.1623398", pubmed: "41143025" }
     },
     {
       year: 2025,
-      // TODO: add title, authors, and journal details for this paper.
-      title: "Title to be added",
-      authors: "ARROW",
+      title: "Isokinetic knee strength and patient-reported outcomes differ between graft types in adolescents after anterior cruciate ligament reconstruction: a multicenter study",
+      authors: "Weaver AP, Kuenze CM, Roman D, Giampetruzzi N, Link M, Martinez A, et al.",
       journal: "Orthopaedic Journal of Sports Medicine",
-      links: { doi: "10.1177/23259671251334143" }
+      details: "13(5):23259671251334143",
+      links: { doi: "10.1177/23259671251334143", pubmed: "40364804" }
     },
     {
       year: 2024,

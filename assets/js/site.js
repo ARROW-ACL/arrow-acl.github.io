@@ -1,14 +1,9 @@
 /* Renders ARROW content from data.js into any page that has the matching hooks. */
 (function () {
   "use strict";
-  var D = window.ARROW;
-  if (!D) return;
-
-  function esc(s) {
-    return String(s == null ? "" : s)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+  var D = window.ARROW, R = window.ARROW_RENDER;
+  if (!D || !R) return;
+  var esc = R.esc;
   function $(sel) { return document.querySelector(sel); }
   function $all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
 
@@ -16,21 +11,19 @@
   $all("[data-site-count]").forEach(function (el) { el.textContent = D.sites.length; });
   $all("[data-participants]").forEach(function (el) { el.textContent = D.site.participants; });
   $all("[data-email]").forEach(function (el) {
-    el.href = "mailto:" + D.site.contactEmail + (el.dataset.email ? "?subject=" + encodeURIComponent(el.dataset.email) : "");
-    if (!el.textContent.trim()) el.textContent = D.site.contactEmail;
+    el.href = R.emailHref(D, el.dataset.email);
+    if (!el.dataset.email) el.textContent = D.site.contactEmail; // bare data-email shows the address
   });
   $all("[data-dart]").forEach(function (el) { el.href = D.site.dartUrl; });
   $all("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
-  /* ---- Sites ---- */
-  var sitesEl = $("#sites");
-  if (sitesEl) {
-    sitesEl.innerHTML = D.sites.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })
-      .map(function (s) {
-        return "<li><span class=\"site-name\">" + esc(s.name) + "</span>" +
-          (s.city ? "<span class=\"site-city\">" + esc(s.city) + "</span>" : "") + "</li>";
-      }).join("");
-  }
+  /* ---- Lists (sites, publications, people) ----
+     The build writes these into the HTML already; re-rendering here keeps
+     the page current if data.js changed and the build hasn't run yet. */
+  Object.keys(R.blocks).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = R.blocks[id](D);
+  });
 
   /* ---- Sites map ---- */
   var mapEl = $("#sites-map");
@@ -92,81 +85,6 @@
       g.addEventListener("keydown", function (e) { if (e.key === "Escape") { hide(); g.blur(); } });
     });
     document.addEventListener("click", hide);
-  }
-
-  /* ---- Publications ---- */
-  function authorsHtml(a) {
-    // Set the group author apart so ARROW's contribution reads clearly.
-    return esc(a).replace(/\bARROW\b/, '<span class="group">ARROW</span>');
-  }
-  function linksHtml(l) {
-    if (!l) return "";
-    var out = [];
-    if (l.doi) out.push('<a href="https://doi.org/' + esc(l.doi) + '">Article</a>');
-    if (l.pubmed) out.push('<a href="https://pubmed.ncbi.nlm.nih.gov/' + esc(l.pubmed) + '/">PubMed</a>');
-    if (l.pdf) out.push('<a href="' + esc(l.pdf) + '">PDF</a>');
-    if (l.url) out.push('<a href="' + esc(l.url) + '">Link</a>');
-    return out.length ? '<div class="links">' + out.join("") + "</div>" : "";
-  }
-  function pubHtml(p, showYear) {
-    var venue = p.journal || p.meeting || "";
-    return '<li class="pub"' + (showYear ? "" : ' style="grid-template-columns:1fr"') + ">" +
-      (showYear ? '<div class="year">' + esc(p.year) + "</div>" : "") +
-      "<div>" +
-        '<p class="title">' + esc(p.title) + "</p>" +
-        '<p class="authors">' + authorsHtml(p.authors) + "</p>" +
-        '<p class="venue"><em>' + esc(venue) + "</em>" + (p.details ? ". " + esc(p.details) : "") + "</p>" +
-        linksHtml(p.links) +
-      "</div></li>";
-  }
-  function byYear(a, b) { return (b.year || 0) - (a.year || 0); }
-
-  var recent = $("#recent-pubs");
-  if (recent) {
-    var n = parseInt(recent.dataset.limit || "3", 10);
-    recent.innerHTML = D.publications.slice().sort(byYear).slice(0, n)
-      .map(function (p) { return pubHtml(p, true); }).join("");
-  }
-
-  function renderList(el, items, emptyText) {
-    if (!el) return;
-    if (!items.length) {
-      el.outerHTML = '<p class="empty">' + esc(emptyText) + "</p>";
-      return;
-    }
-    el.innerHTML = items.slice().sort(byYear).map(function (p) { return pubHtml(p, true); }).join("");
-  }
-  renderList($("#all-pubs"), D.publications, "Publications will be listed here.");
-  renderList($("#all-abstracts"), D.abstracts,
-    "Conference abstracts and posters will be listed here as they're presented.");
-
-  /* ---- People ---- */
-  function initials(name) {
-    return name.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
-  }
-  function personHtml(p, showInst) {
-    var img = p.photo
-      ? '<img class="avatar" src="assets/people/' + esc(p.photo) + '" alt="" loading="lazy" data-initials="' + esc(initials(p.name)) + '">'
-      : '<div class="avatar avatar--initials" aria-hidden="true">' + esc(initials(p.name)) + "</div>";
-    return '<li class="person">' + img +
-      '<p class="name">' + esc(p.name) + (p.credentials ? ', <span class="cred">' + esc(p.credentials) + "</span>" : "") + "</p>" +
-      (p.role ? '<p class="role">' + esc(p.role) + "</p>" : "") +
-      (p.title ? '<p class="title">' + esc(p.title) + "</p>" : "") +
-      (showInst && p.institution ? '<p class="inst">' + esc(p.institution) + "</p>" : "") +
-      "</li>";
-  }
-
-  var leaders = $("#leadership");
-  if (leaders) leaders.innerHTML = D.leadership.map(function (p) { return personHtml(p, true); }).join("");
-
-  var wg = $("#workgroup");
-  if (wg) {
-    var groups = {};
-    D.workgroup.forEach(function (p) { (groups[p.institution] = groups[p.institution] || []).push(p); });
-    wg.innerHTML = Object.keys(groups).sort().map(function (inst) {
-      return '<div class="inst-group"><h3>' + esc(inst) + '</h3><ul class="people">' +
-        groups[inst].map(function (p) { return personHtml(p, false); }).join("") + "</ul></div>";
-    }).join("");
   }
 
   // Missing photo? Show initials instead of a broken image.
