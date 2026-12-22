@@ -94,3 +94,4 @@ Summarize registry measures for the patients you choose, filtered by age, sex, g
 - [About ARROW](https://arrow-acl.github.io/)
 - [Publications](https://arrow-acl.github.io/publications.html)
 - [People](https://arrow-acl.github.io/people.html): leadership and workgroup members by institution
+- Contact: arrow@virginia.edu

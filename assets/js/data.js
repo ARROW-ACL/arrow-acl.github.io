@@ -19,8 +19,7 @@ window.ARROW = {
   site: {
     shortName: "ARROW",
     fullName: "ACL Reconstruction Rehabilitation Outcomes Workgroup",
-    // TODO: replace with the group's real contact address.
-    contactEmail: "arrow-contact@example.org",
+    contactEmail: "arrow@virginia.edu",
     dartUrl: "https://acldashboard.com",
     researcherToolsUrl: "https://arrow-researcher-tools.jollypond-41809385.eastus2.azurecontainerapps.io",
     // The site's public address. Change this if the site moves to its own domain.
