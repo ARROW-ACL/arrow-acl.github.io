@@ -56,7 +56,7 @@ Search engines and AI assistants (ChatGPT, Claude, Perplexity and others) mostly
 
 Don't edit the generated parts of the HTML by hand. They sit between `<!--build:...-->` markers and are overwritten on the next build. Page text outside the markers is yours to edit as usual.
 
-`robots.txt` only takes effect at the root of a domain. While the site lives at `arrow-acl.github.io/arrow/` crawlers ignore it, which is fine: with no robots.txt they're allowed everywhere. It starts working once the site has its own domain. If you move the site, also update `site.url` in `data.js`.
+`robots.txt` takes effect because the site is at the root of its domain, `arrow-acl.github.io` (the repository is named `arrow-acl.github.io` for that reason). The old address, `arrow-acl.github.io/arrow/`, is served by a separate small repository, `ARROW-ACL/arrow`, that forwards visitors here. If you move the site again, also update `site.url` in `data.js`.
 
 ## Files
 

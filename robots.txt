@@ -15,4 +15,4 @@ User-agent: Applebot-Extended
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://arrow-acl.github.io/arrow/sitemap.xml
+Sitemap: https://arrow-acl.github.io/sitemap.xml

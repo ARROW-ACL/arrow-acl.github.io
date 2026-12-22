@@ -24,7 +24,7 @@ window.ARROW = {
     dartUrl: "https://acldashboard.com",
     researcherToolsUrl: "https://arrow-researcher-tools.jollypond-41809385.eastus2.azurecontainerapps.io",
     // The site's public address. Change this if the site moves to its own domain.
-    url: "https://arrow-acl.github.io/arrow/",
+    url: "https://arrow-acl.github.io/",
     participants: "4,000+" // shown on the home page; update as the registry grows
   },
 
