@@ -16,7 +16,7 @@
   /* ---- Publications ---- */
   function authorsHtml(a) {
     // Set the group author apart so ARROW's contribution reads clearly.
-    return esc(a).replace(/\bARROW\b/, '<span class="group">ARROW</span>');
+    return esc(a).replace(/\bARROW(?: Group)?\b/, '<span class="group">$&</span>');
   }
   function linksHtml(l) {
     if (!l) return "";
@@ -27,14 +27,26 @@
     if (l.url) out.push('<a href="' + esc(l.url) + '">Link</a>');
     return out.length ? '<div class="links">' + out.join("") + "</div>" : "";
   }
+  /* Volume(issue):pages, or an older entry's free-text `details`. */
+  function pubDetails(p) {
+    if (p.details) return p.details;
+    var s = (p.volume || "") + (p.issue ? "(" + p.issue + ")" : "");
+    return s + (p.pages ? (s ? ":" : "") + p.pages : "");
+  }
+  /* Long author lists show the first six, then "et al.", as journals do. */
+  function shortAuthors(a) {
+    var list = String(a || "").split(/,\s*/);
+    return list.length > 8 ? list.slice(0, 6).join(", ") + ", et al." : a;
+  }
+  function paperPath(p) { return p.slug ? "papers/" + p.slug + ".html" : ""; }
   function pubHtml(p) {
-    var venue = p.journal || p.meeting || "";
+    var venue = p.journal || p.meeting || "", details = pubDetails(p), page = paperPath(p);
     return '<li class="pub">' +
       '<div class="year">' + esc(p.year) + "</div>" +
       "<div>" +
-        '<p class="title">' + esc(p.title) + "</p>" +
-        '<p class="authors">' + authorsHtml(p.authors) + "</p>" +
-        '<p class="venue"><em>' + esc(venue) + "</em>" + (p.details ? ". " + esc(p.details) : "") + "</p>" +
+        '<p class="title">' + (page ? '<a href="' + esc(page) + '">' + esc(p.title) + "</a>" : esc(p.title)) + "</p>" +
+        '<p class="authors">' + authorsHtml(shortAuthors(p.authors)) + "</p>" +
+        '<p class="venue"><em>' + esc(venue) + "</em>" + (details ? ". " + esc(details) : "") + "</p>" +
         linksHtml(p.links) +
       "</div></li>";
   }
@@ -59,7 +71,24 @@
       (p.role ? '<p class="role">' + esc(p.role) + "</p>" : "") +
       (p.title ? '<p class="title">' + esc(p.title) + "</p>" : "") +
       (showInst && p.institution ? '<p class="inst">' + esc(p.institution) + "</p>" : "") +
+      // Bios sit in a closed toggle so cards stay even; the text is still
+      // in the page for search engines and AI tools.
+      (p.bio ? '<details class="bio"><summary>Bio</summary><p>' + esc(p.bio) + "</p></details>" : "") +
       "</li>";
+  }
+
+  /* People are listed alphabetically by last name within each group.
+     In leadership, anyone whose role isn't "Steering Committee" (the
+     directors) comes first, in the order data.js lists them. */
+  function lastName(p) { var w = p.name.trim().split(/\s+/); return w[w.length - 1]; }
+  function byLastName(list) {
+    return list.slice().sort(function (a, b) {
+      return lastName(a).localeCompare(lastName(b)) || a.name.localeCompare(b.name);
+    });
+  }
+  function leadersInOrder(D) {
+    var named = D.leadership.filter(function (p) { return p.role && p.role !== "Steering Committee"; });
+    return named.concat(byLastName(D.leadership.filter(function (p) { return named.indexOf(p) < 0; })));
   }
 
   /* Each block fills the element with the matching id. */
@@ -81,14 +110,17 @@
       return pubList(D.abstracts, "Conference abstracts and posters will be listed here as they're presented.");
     },
     "leadership": function (D) {
-      return D.leadership.map(function (p) { return personHtml(p, true); }).join("");
+      return leadersInOrder(D).map(function (p) { return personHtml(p, true); }).join("");
+    },
+    "affiliates": function (D) {
+      return byLastName(D.affiliates || []).map(function (p) { return personHtml(p, true); }).join("");
     },
     "workgroup": function (D) {
       var groups = {};
       D.workgroup.forEach(function (p) { (groups[p.institution] = groups[p.institution] || []).push(p); });
       return Object.keys(groups).sort().map(function (inst) {
         return '<div class="inst-group"><h3>' + esc(inst) + '</h3><ul class="people">' +
-          groups[inst].map(function (p) { return personHtml(p, false); }).join("") + "</ul></div>";
+          byLastName(groups[inst]).map(function (p) { return personHtml(p, false); }).join("") + "</ul></div>";
       }).join("");
     }
   };
@@ -98,5 +130,5 @@
     return "mailto:" + D.site.contactEmail + (subject ? "?subject=" + encodeURIComponent(subject) : "");
   }
 
-  root.ARROW_RENDER = { esc: esc, blocks: blocks, emailHref: emailHref };
+  root.ARROW_RENDER = { esc: esc, blocks: blocks, emailHref: emailHref, authorsHtml: authorsHtml, pubDetails: pubDetails, paperPath: paperPath, leadersInOrder: leadersInOrder, byLastName: byLastName };
 })(typeof window !== "undefined" ? window : globalThis);

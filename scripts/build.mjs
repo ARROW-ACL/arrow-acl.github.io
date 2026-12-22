@@ -12,7 +12,7 @@
        node scripts/build.mjs
    No packages to install; it uses only Node's standard library.
    ===================================================================== */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -75,6 +75,7 @@ const title = (html) => textOf((html.match(/<title>([\s\S]*?)<\/title>/) || [])[
 /* ---- Structured data (JSON-LD) ---- */
 const ARROW_ID = BASE + "#arrow";
 const DART_ID = BASE + "#dart";
+const RT_ID = BASE + "#researcher-tools";
 
 function personLd(p) {
   return {
@@ -82,6 +83,7 @@ function personLd(p) {
     name: p.name,
     ...(p.credentials && { honorificSuffix: p.credentials }),
     ...(p.title && { jobTitle: p.title }),
+    ...(p.bio && { description: p.bio }),
     ...(p.institution && { affiliation: { "@type": "Organization", name: p.institution } }),
     ...(p.orcid && { sameAs: [`https://orcid.org/${p.orcid}`] }),
   };
@@ -106,7 +108,7 @@ function arrowLd(indexHtml, { withMembers = false } = {}) {
       "Reference values for return-to-sport testing",
     ],
     sameAs: ["https://github.com/ARROW-ACL"],
-    subjectOf: { "@id": DART_ID },
+    subjectOf: [{ "@id": DART_ID }, { "@id": RT_ID }],
     member: D.sites.map((s) => ({
       "@type": "Organization",
       name: s.name,
@@ -116,11 +118,28 @@ function arrowLd(indexHtml, { withMembers = false } = {}) {
   if (withMembers) {
     node.member = [
       ...node.member,
-      ...D.leadership.map((p) => ({ "@type": "OrganizationRole", roleName: p.role || "Leadership", member: personLd(p) })),
-      ...D.workgroup.map((p) => ({ "@type": "OrganizationRole", roleName: "Workgroup member", member: personLd(p) })),
+      ...R.leadersInOrder(D).map((p) => ({ "@type": "OrganizationRole", roleName: p.role || "Leadership", member: personLd(p) })),
+      ...R.byLastName(D.workgroup).map((p) => ({ "@type": "OrganizationRole", roleName: "Workgroup member", member: personLd(p) })),
+      ...R.byLastName(D.affiliates || []).map((p) => ({ "@type": "OrganizationRole", roleName: "Affiliate member", member: personLd(p) })),
     ];
   }
   return node;
+}
+function rtoolsLd(indexHtml) {
+  const rt = section(indexHtml, "researcher-tools");
+  const sub = textOf((rt.match(/<p class="sub">([\s\S]*?)<\/p>/) || [])[1] || "");
+  return {
+    "@type": "WebApplication",
+    "@id": RT_ID,
+    name: "ARROW Researcher Tools",
+    url: D.site.researcherToolsUrl,
+    description: paragraphs(rt).filter((t) => t && t !== sub && !/^Open Researcher Tools$/.test(t))[0],
+    applicationCategory: "HealthApplication",
+    operatingSystem: "Any (web browser)",
+    isAccessibleForFree: true,
+    audience: { "@type": "Audience", audienceType: "Researchers" },
+    creator: { "@id": ARROW_ID },
+  };
 }
 function dartLd(indexHtml) {
   const dart = section(indexHtml, "dart");
@@ -146,8 +165,10 @@ function authorsLd(authors) {
 }
 function articleLd(p, kind) {
   const l = p.links || {};
-  const url = l.doi ? `https://doi.org/${l.doi}` : l.url || (l.pdf && abs(l.pdf));
-  const sameAs = [url, l.pubmed && `https://pubmed.ncbi.nlm.nih.gov/${l.pubmed}/`].filter(Boolean);
+  const ext = l.doi ? `https://doi.org/${l.doi}` : l.url || (l.pdf && abs(l.pdf));
+  const page = R.paperPath(p) && abs(R.paperPath(p));
+  const url = page || ext;
+  const sameAs = [page && ext, l.pubmed && `https://pubmed.ncbi.nlm.nih.gov/${l.pubmed}/`].filter(Boolean);
   const identifier = [
     l.doi && { "@type": "PropertyValue", propertyID: "DOI", value: l.doi },
     l.pubmed && { "@type": "PropertyValue", propertyID: "PMID", value: String(l.pubmed) },
@@ -158,13 +179,16 @@ function articleLd(p, kind) {
     name: p.title,
     ...(p.title.length <= 110 && { headline: p.title }),
     author: authorsLd(p.authors),
-    ...(p.year && { datePublished: String(p.year) }),
+    ...((p.date || p.year) && { datePublished: String(p.date || p.year) }),
+    ...(p.summary && { abstract: p.summary }),
+    ...(p.topics && { keywords: p.topics.join(", ") }),
     ...(kind === "abstract" && { genre: "Conference abstract" }),
     ...(p.journal && { isPartOf: { "@type": "Periodical", name: p.journal } }),
     ...(p.meeting && { isPartOf: { "@type": "CreativeWork", name: p.meeting } }),
-    ...(p.details && { pagination: p.details }),
+    ...(R.pubDetails(p) && { pagination: R.pubDetails(p) }),
+    ...(p.volume && { volumeNumber: String(p.volume) }),
     ...(identifier.length && { identifier }),
-    ...(sameAs.length > 1 && { sameAs }),
+    ...(sameAs.length && { sameAs }),
     about: "Anterior cruciate ligament (ACL) reconstruction",
     sourceOrganization: { "@id": ARROW_ID },
   };
@@ -178,7 +202,7 @@ function headBlock(page, html, indexHtml) {
   if (!page.index) return '\n  <meta name="robots" content="noindex">\n  ';
   const graph = [arrowLd(indexHtml, { withMembers: page.file === "people.html" })];
   if (page.file === "index.html") {
-    graph.push(dartLd(indexHtml), {
+    graph.push(dartLd(indexHtml), rtoolsLd(indexHtml), {
       "@type": "WebSite", "@id": BASE + "#website", url: BASE, name: D.site.shortName, publisher: { "@id": ARROW_ID },
     });
   }
@@ -211,6 +235,7 @@ function buildPage(html) {
   html = fillText(html, "data-participants", D.site.participants);
   html = fillText(html, "data-year", String(new Date().getFullYear()));
   html = html.replace(/<a\b[^>]*\sdata-dart\b[^>]*>/g, (tag) => setAttr(tag, "href", D.site.dartUrl));
+  html = html.replace(/<a\b[^>]*\sdata-rtools\b[^>]*>/g, (tag) => setAttr(tag, "href", D.site.researcherToolsUrl));
   html = html.replace(/<a\b[^>]*\sdata-email(?:="([^"]*)")?[^>]*>/g, (tag, subject) => setAttr(tag, "href", R.emailHref(D, subject)));
   // A bare data-email link shows the address itself.
   html = fillText(html, 'data-email(?=[\\s>])', D.site.contactEmail);
@@ -224,10 +249,108 @@ for (const page of PAGES) {
   writeFileSync(join(ROOT, page.file), html);
 }
 
+/* ---- One page per paper: papers/<slug>.html ----
+   Built from the finished publications page so the header, footer and
+   styles match; links are rewritten to work one folder down. */
+const PAPERS = D.publications.filter((p) => p.slug);
+{
+  const shell = read("publications.html");
+  const head = shell.slice(0, shell.indexOf("<!--build:head-->"));
+  const top = shell.slice(shell.indexOf("<body>"), shell.indexOf('<main id="main">'));
+  const bottom = shell.slice(shell.indexOf("</main>") + "</main>".length);
+  const up = (html) => html.replace(/\s(href|src)="(?!https?:|mailto:|#|\/|data:)(\.\/)?([^"]*)"/g,
+    (_, attr, _dot, rest) => ` ${attr}="../${rest}"`);
+  const bibName = (a) => {
+    const m = a.match(/^(.*\S)\s+([A-Z]{1,3})$/);
+    return m ? `${m[1]}, ${m[2]}` : `{${a}}`; // group authors stay whole
+  };
+  const dateMeta = (p) => String(p.date || p.year).replace(/-/g, "/");
+  mkdirSync(join(ROOT, "papers"), { recursive: true });
+  for (const f of readdirSync(join(ROOT, "papers"))) {
+    if (f.endsWith(".html") && !PAPERS.some((p) => `${p.slug}.html` === f)) unlinkSync(join(ROOT, "papers", f));
+  }
+  for (const p of PAPERS) {
+    const l = p.links || {};
+    const url = abs(R.paperPath(p));
+    const doiUrl = l.doi && `https://doi.org/${l.doi}`;
+    const authors = String(p.authors).split(/,\s*/).filter(Boolean);
+    const details = R.pubDetails(p);
+    const cite = `${authors.join(", ")}. ${p.title}. ${p.journal}. ${p.year}${details ? ";" + details : ""}.${l.doi ? ` doi:${l.doi}` : ""}`;
+    const first = authors[0].split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, "");
+    const word = p.title.toLowerCase().split(/[^a-z]+/).find((w) => w.length > 3) || "paper";
+    const bib = [
+      `@article{${first}${p.year}${word},`,
+      `  title   = {${p.title}},`,
+      `  author  = {${authors.map(bibName).join(" and ")}},`,
+      `  journal = {${p.journal}},`,
+      `  year    = {${p.year}},`,
+      p.volume && `  volume  = {${p.volume}},`,
+      p.issue && `  number  = {${p.issue}},`,
+      p.pages && `  pages   = {${String(p.pages).replace(/–/g, "--")}},`,
+      l.doi && `  doi     = {${l.doi}}`,
+    ].filter(Boolean).join("\n").replace(/,$/, "") + "\n}";
+    const [first_page, last_page] = String(p.pages || "").split(/[–-]/);
+    const metaTags = [
+      ["citation_title", p.title],
+      ...authors.map((a) => ["citation_author", a]),
+      ["citation_publication_date", dateMeta(p)],
+      ["citation_journal_title", p.journal],
+      p.volume && ["citation_volume", p.volume],
+      p.issue && ["citation_issue", p.issue],
+      first_page && ["citation_firstpage", first_page],
+      last_page && ["citation_lastpage", last_page],
+      l.doi && ["citation_doi", l.doi],
+      l.pubmed && ["citation_pmid", l.pubmed],
+      ["citation_abstract_html_url", url],
+    ].filter(Boolean).map(([n, v]) => `<meta name="${n}" content="${esc(v)}">`);
+    const headHtml = head
+      .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(p.title)} · ARROW</title>`)
+      .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(p.summary || p.title)}">`) +
+      [
+        "",
+        `<link rel="canonical" href="${esc(url)}">`,
+        `<meta property="og:type" content="article">`,
+        `<meta property="og:site_name" content="${esc(D.site.shortName)}">`,
+        `<meta property="og:title" content="${esc(p.title)}">`,
+        `<meta property="og:description" content="${esc(p.summary || "")}">`,
+        `<meta property="og:url" content="${esc(url)}">`,
+        `<meta property="og:image" content="${esc(abs("assets/img/arrow-logo.png"))}">`,
+        ...metaTags,
+        ldScript([articleLd(p, "paper"), { "@type": "WebSite", "@id": BASE + "#website", url: BASE, name: D.site.shortName }]),
+        "",
+      ].join("\n  ") + "</head>\n";
+    const body = `<main id="main">
+    <section class="section paper">
+      <div class="wrap">
+        <p class="crumb"><a href="publications.html">← All publications</a></p>
+        <p class="kicker">Journal article · ${esc(p.year)}</p>
+        <h1>${esc(p.title)}</h1>
+        <p class="authors">${R.authorsHtml(p.authors)}</p>
+        <p class="venue"><em>${esc(p.journal)}</em> · ${esc(p.year)}${details ? ", " + esc(details) : ""}</p>
+        <div class="actions">
+          ${doiUrl ? `<a class="button" href="${esc(doiUrl)}">Read the paper</a>` : l.url ? `<a class="button" href="${esc(l.url)}">Read the paper</a>` : ""}
+          ${l.doi ? `<span>DOI: <a href="${esc(doiUrl)}">${esc(l.doi)}</a></span>` : ""}
+          ${l.pubmed ? `<span><a href="https://pubmed.ncbi.nlm.nih.gov/${esc(l.pubmed)}/">PubMed</a></span>` : ""}
+        </div>
+        ${p.summary ? `<h2>Summary</h2>\n        <p class="summary">${esc(p.summary)}</p>` : ""}
+        ${p.topics ? `<h2>Topics</h2>\n        <ul class="tags">${p.topics.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+        <h2>How to cite</h2>
+        <p class="cite">${esc(cite)}</p>
+        <h2>BibTeX</h2>
+        <pre class="bibtex">${esc(bib)}</pre>
+      </div>
+    </section>
+  </main>`;
+    const page = up(headHtml + top.replace(/aria-current="page"/, 'aria-current="page"') + body) + up(bottom);
+    writeFileSync(join(ROOT, "papers", `${p.slug}.html`), page);
+  }
+}
+
 /* ---- sitemap.xml ---- */
 writeFileSync(join(ROOT, "sitemap.xml"),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   PAGES.filter((p) => p.index).map((p) => `  <url><loc>${esc(p.url)}</loc></url>\n`).join("") +
+  PAPERS.map((p) => `  <url><loc>${esc(abs(R.paperPath(p)))}</loc></url>\n`).join("") +
   "</urlset>\n");
 
 /* ---- robots.txt ----
@@ -248,13 +371,17 @@ writeFileSync(join(ROOT, "robots.txt"),
   const goals = [...section(ix, "goals").matchAll(/<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)]
     .map((m) => `- **${textOf(m[1])}**: ${textOf(m[2])}`);
   const dart = dartLd(ix);
+  const rt = rtoolsLd(ix);
   const cite = (p) => {
     const l = p.links || {};
-    const url = l.doi ? `https://doi.org/${l.doi}` : l.url || (l.pdf && abs(l.pdf));
+    const ext = l.doi ? `https://doi.org/${l.doi}` : l.url || (l.pdf && abs(l.pdf));
+    const url = R.paperPath(p) ? abs(R.paperPath(p)) : ext;
     const head = url ? `[${p.title}](${url})` : p.title;
-    const venue = [p.journal || p.meeting, p.year, p.details].filter(Boolean).join(", ");
+    const venue = [p.journal || p.meeting, p.year, R.pubDetails(p)].filter(Boolean).join(", ");
+    const doi = l.doi && R.paperPath(p) ? ` DOI: https://doi.org/${l.doi}` : "";
     const pm = l.pubmed ? ` PubMed: https://pubmed.ncbi.nlm.nih.gov/${l.pubmed}/` : "";
-    return `- ${head}. ${String(p.authors).replace(/\.$/, "")}. ${venue}.${pm}`;
+    const sum = p.summary ? `\n  ${p.summary}` : "";
+    return `- ${head}. ${String(p.authors).replace(/\.$/, "")}. ${venue}.${doi}${pm}${sum}`;
   };
   const byYear = (a, b) => (b.year || 0) - (a.year || 0);
   const lines = [
@@ -273,6 +400,12 @@ writeFileSync(join(ROOT, "robots.txt"),
     "",
     `- [Open DART](${D.site.dartUrl}): free web dashboard for clinicians.`,
     "",
+    `## ${rt.name}`,
+    "",
+    rt.description,
+    "",
+    `- [Open Researcher Tools](${D.site.researcherToolsUrl}): free web app for researchers.`,
+    "",
     "## Publications",
     "",
     ...(D.publications.length ? D.publications.slice().sort(byYear).map(cite) : ["- None listed yet."]),
@@ -284,7 +417,7 @@ writeFileSync(join(ROOT, "robots.txt"),
     "",
     "## Leadership",
     "",
-    ...D.leadership.map((p) => `- ${p.name}${p.credentials ? `, ${p.credentials}` : ""}: ${p.role}. ${p.title}, ${p.institution}.`),
+    ...R.leadersInOrder(D).map((p) => `- ${p.name}${p.credentials ? `, ${p.credentials}` : ""}: ${p.role}. ${p.title}, ${p.institution}.`),
     "",
     "## Pages",
     "",
@@ -297,4 +430,4 @@ writeFileSync(join(ROOT, "robots.txt"),
   writeFileSync(join(ROOT, "llms.txt"), lines.join("\n"));
 }
 
-console.log("Built", PAGES.map((p) => p.file).join(", "), "+ sitemap.xml, robots.txt, llms.txt");
+console.log("Built", PAGES.map((p) => p.file).join(", "), `+ ${PAPERS.length} paper pages, sitemap.xml, robots.txt, llms.txt`);

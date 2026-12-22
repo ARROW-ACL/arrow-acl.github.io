@@ -15,6 +15,7 @@
     if (!el.dataset.email) el.textContent = D.site.contactEmail; // bare data-email shows the address
   });
   $all("[data-dart]").forEach(function (el) { el.href = D.site.dartUrl; });
+  $all("[data-rtools]").forEach(function (el) { el.href = D.site.researcherToolsUrl; });
   $all("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
   /* ---- Lists (sites, publications, people) ----
@@ -49,12 +50,11 @@
     });
 
     var dots = order.map(function (k, i) {
-      var c = cities[k], xy = project(c.lon, c.lat), r = c.names.length > 1 ? 14 : 10;
+      var c = cities[k], xy = project(c.lon, c.lat), r = 10;
       var label = c.city + ": " + c.names.join(", ");
       return '<g class="site-dot" tabindex="0" role="button" data-i="' + i + '" aria-label="' + esc(label) + '">' +
         '<circle class="halo" cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) + '" r="' + (r + 7) + '"/>' +
         '<circle class="pin" cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) + '" r="' + r + '"/>' +
-        (c.names.length > 1 ? '<text x="' + xy[0].toFixed(1) + '" y="' + (xy[1] + 5).toFixed(1) + '">' + c.names.length + "</text>" : "") +
         "</g>";
     }).join("");
 

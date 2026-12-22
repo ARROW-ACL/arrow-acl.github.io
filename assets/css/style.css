@@ -114,6 +114,7 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 .hero { padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2rem, 4vw, 3rem); }
 .hero h1 { max-width: 18ch; }
 .hero .lede { margin-top: 1.25rem; }
+.lede--wide { max-width: none; }
 
 /* Home hero: the logo lockup beside the headline */
 .hero-grid { display: grid; gap: 2rem 4rem; align-items: center; }
@@ -165,6 +166,8 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 .band .sub { color: var(--mint); font-family: var(--display); font-size: 1.15rem; margin: 0; }
 .band p { color: color-mix(in srgb, var(--band-ink) 82%, transparent); }
 .band .split { align-items: center; }
+/* A second band right after another reads as one banner, split by a hairline. */
+.band--next .wrap { border-top: 1px solid color-mix(in srgb, var(--band-ink) 18%, transparent); }
 
 .button {
   display: inline-block; font-weight: 600; text-decoration: none;
@@ -190,7 +193,6 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 .site-dot { cursor: pointer; outline: none; }
 .site-dot .halo { fill: transparent; }
 .site-dot .pin { fill: var(--orange); stroke: var(--navy); stroke-width: 2.5; transition: r .15s ease-out; }
-.site-dot text { font: 700 15px var(--body); fill: var(--navy); text-anchor: middle; pointer-events: none; }
 .site-dot.is-active .pin, .site-dot:focus-visible .pin { stroke: var(--ink); stroke-width: 4; }
 .site-dot:focus-visible .halo { fill: none; stroke: var(--orange); stroke-width: 3; }
 .map-tip {
@@ -208,6 +210,8 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 /* ---------- Publications ---------- */
 
 .pubs { list-style: none; padding: 0; margin: 0; }
+/* Publications page: heading sits right above its list. */
+.pub-stack h2 { margin: 0 0 1rem; }
 .pub { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0 1.25rem; padding: 1.25rem 0; border-bottom: 1px solid var(--rule); }
 .pub:first-child { border-top: 1px solid var(--rule); }
 .pub .year { font-family: var(--display); font-weight: 600; font-size: 1.4rem; line-height: 1.2; color: var(--slate); }
@@ -216,6 +220,27 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 .pub .venue em { font-style: italic; }
 .pub .links { margin-top: .4rem; display: flex; gap: 1rem; flex-wrap: wrap; font-size: .92rem; font-weight: 600; }
 .pub .group { font-weight: 600; color: var(--ink); }
+
+.pub .title a { color: var(--ink); text-decoration: none; }
+.pub .title a:hover { color: var(--teal); text-decoration: underline; }
+
+/* ---------- One paper (papers/*.html) ---------- */
+
+.paper .wrap { max-width: 52rem; }
+.paper .crumb { margin: 0 0 1.75rem; font-weight: 600; }
+.paper .crumb a { text-decoration: none; }
+.paper .kicker { margin: 0; font-size: .85rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--slate); }
+.paper h1 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.15; margin: .6rem 0 1.1rem; }
+.paper .authors { margin: 0; line-height: 1.6; color: var(--slate); }
+.paper .authors .group { font-weight: 600; color: var(--ink); }
+.paper .venue { margin: .5rem 0 0; }
+.paper .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin: 1.75rem 0 .5rem; font-size: .95rem; }
+.paper h2 { font-size: 1.3rem; margin: 2.5rem 0 .75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.paper .summary { font-size: 1.12rem; line-height: 1.65; margin: 0; max-width: 46rem; }
+.paper .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.paper .tags li { font-size: .88rem; padding: .25rem .8rem; border: 1px solid var(--rule); border-radius: 999px; color: var(--slate); }
+.paper .cite, .paper .bibtex { max-width: none; margin: 0; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-radius: 2px; background: color-mix(in srgb, var(--rule) 25%, transparent); font-size: .92rem; line-height: 1.6; }
+.paper .bibtex { font: .82rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .empty { color: var(--slate); padding: 1.25rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 
@@ -226,7 +251,7 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 .people { list-style: none; padding: 0; margin: 0; display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
 .person { display: flex; flex-direction: column; }
 .avatar {
-  width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px;
+  width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%;
   background: var(--rule); margin-bottom: .8rem;
 }
 .avatar--initials {
@@ -237,6 +262,16 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 .person .cred { font-weight: 400; color: var(--slate); }
 .person .role { margin: .15rem 0 0; font-size: .92rem; font-weight: 600; color: var(--teal); }
 .person .title, .person .inst { margin: .15rem 0 0; font-size: .92rem; color: var(--slate); line-height: 1.45; }
+
+.person .bio { margin-top: .45rem; font-size: .88rem; }
+.person .bio summary { cursor: pointer; font-weight: 600; color: var(--teal); width: fit-content; }
+.person .bio summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.person .bio p { margin: .4rem 0 0; color: var(--slate); line-height: 1.5; }
+
+/* Photos sit a little smaller than the card width. */
+.leaders .avatar { max-width: 12rem; }
+.inst-group .avatar, .affiliates .avatar { max-width: 9.5rem; }
+.affiliates .people { margin-top: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
 
 .leaders .people { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
 
